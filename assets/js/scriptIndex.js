@@ -1,0 +1,139 @@
+console.log("JavaScript carregado!")
+
+// Pegar produtos do localStorage
+const produtosLocalStorage = JSON.parse(
+    localStorage.getItem("Produtos")
+) || []
+
+console.log("Produtos encontrados:", produtosLocalStorage)
+
+// Encontrar elemento HTML
+
+const listaProdutos = document.getElementById("lista-produtos")
+
+console.log("Elemento encontrado:", listaProdutos)
+
+// Mostrar produtos
+
+function escreverNatela(produtosLocalStorage) {
+    listaProdutos.innerHTML = produtosLocalStorage.map((produto) => `
+        <article>
+
+            <h3>${produto.nome}</h3>
+
+            <p>Preço: R$ ${produto.preco}</p>
+
+            <p>Categoria: ${produto.categoria}</p>
+            <button class= "btn btn-brand m-2" onclick="adicionarAoCarrinho(${produto.id})"> adcionar ao carrinho </button>
+        </article>
+
+    `).join("")
+}
+escreverNatela(produtosLocalStorage)
+// passo 1 pegar o select do html
+const filtroCategoria = document.getElementById("filtroCategoria")
+// passo 2 pegar as categorias e transforma-las em unicas
+const categorias = produtosLocalStorage.map((produtos) => produtos.categoria)
+const categoriasUnicas = [...new Set(categorias)]
+
+// passo 3 escrever as categorias na tela
+filtroCategoria.innerHTML += categoriasUnicas.map(categoria => `
+    <option>${categoria}</option>
+`).join("")
+
+
+filtroCategoria.addEventListener("change", () => {
+ const categoriaSelecionada = filtroCategoria.value
+ let produtosFiltrados = []
+
+    if (categoriaSelecionada == "Todas") {
+        produtosFiltrados = produtosLocalStorage
+    } else {   
+        produtosFiltrados = produtosLocalStorage.filter((produto) => 
+            produto.categoria == categoriaSelecionada
+        )
+    }
+
+    escreverNatela(produtosFiltrados)
+})
+
+// Ordenação dos produtos por preço
+
+const ordenarPreco = document.getElementById("ordenarPreco")
+
+ordenarPreco.addEventListener("change", () => {
+
+    const ordemSelecionada = ordenarPreco.value
+    let produtosOrdenados = [...produtosLocalStorage]
+
+    // Aplicar filtro de categoria
+    const categoriaSelecionada = filtroCategoria.value
+
+    if (categoriaSelecionada != "Todas") {
+        produtosOrdenados = produtosOrdenados.filter((produto) =>
+            produto.categoria == categoriaSelecionada
+        )
+    }
+
+    // Ordenar por preço
+    if (ordemSelecionada == "menor") {
+        produtosOrdenados.sort((a, b) => a.preco - b.preco)
+
+    } else if (ordemSelecionada == "maior") {
+        produtosOrdenados.sort((a, b) => b.preco - a.preco)
+    }
+
+    escreverNatela(produtosOrdenados)
+})
+
+// Atualizar ordenação quando mudar a categoria
+filtroCategoria.addEventListener("change", () => {
+    ordenarPreco.dispatchEvent(new Event("change"))
+})
+
+const carrinho = JSON.parse(localStorage.getItem("carrinho")) || []
+
+function adicionarAoCarrinho (id) {
+// 1 - pegar o produto da lista principal
+    const produto = produtosLocalStorage.find(produto => produto.id === id)
+    console.log(produto)
+// 2 - verificar se ja tem no carrinho
+    const item = carrinho.find(produto => produto.id == id)
+    if(item) {
+        // se tiver aumenta a quantidade
+       item.quantidade++
+    } else {
+        // se não tiver Adciona a quantidade 1
+   carrinho.push({
+            id: produto.id,
+            nome: produto.nome,
+            preco: produto.preco,
+            quantidade: 1
+        })
+    }
+// 3 - salvar no localStorage
+      localStorage.setItem("carrinho", JSON.stringify(carrinho))
+      console.table(carrinho)
+      desenhaCarrinho()
+}
+
+function desenhaCarrinho() {
+    let linhas = ""
+    let unidades = 0
+    let totalCentavos = 0
+    for (let index = 0; index < carrinho.length; index++) {
+        const item = carrinho[index];
+        const precoCentavos = Math.round(item.preco * 100)
+        totalCentavos += precoCentavos * item.quantidade
+
+        linhas += `
+            <div> 
+                <strong>${item.nome}</strong>
+                <div>${item.quantidade} x ${item.preco}</div>
+            </div>
+        `
+    }
+    document.getElementById("itens-carrinho").innerHTML = linhas
+}
+
+desenhaCarrinho()
