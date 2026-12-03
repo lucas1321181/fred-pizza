@@ -25,6 +25,7 @@ function escreverNatela(produtosLocalStorage) {
 
             <p>Categoria: ${produto.categoria}</p>
             <button class= "btn btn-brand m-2" onclick="adicionarAoCarrinho(${produto.id})"> adcionar ao carrinho </button>
+            <span>#</span>
         </article>
 
     `).join("")
@@ -43,13 +44,13 @@ filtroCategoria.innerHTML += categoriasUnicas.map(categoria => `
 
 
 filtroCategoria.addEventListener("change", () => {
- const categoriaSelecionada = filtroCategoria.value
- let produtosFiltrados = []
+    const categoriaSelecionada = filtroCategoria.value
+    let produtosFiltrados = []
 
     if (categoriaSelecionada == "Todas") {
         produtosFiltrados = produtosLocalStorage
-    } else {   
-        produtosFiltrados = produtosLocalStorage.filter((produto) => 
+    } else {
+        produtosFiltrados = produtosLocalStorage.filter((produto) =>
             produto.categoria == categoriaSelecionada
         )
     }
@@ -93,28 +94,28 @@ filtroCategoria.addEventListener("change", () => {
 
 const carrinho = JSON.parse(localStorage.getItem("carrinho")) || []
 
-function adicionarAoCarrinho (id) {
-// 1 - pegar o produto da lista principal
+function adicionarAoCarrinho(id) {
+    // 1 - pegar o produto da lista principal
     const produto = produtosLocalStorage.find(produto => produto.id === id)
     console.log(produto)
-// 2 - verificar se ja tem no carrinho
+    // 2 - verificar se ja tem no carrinho
     const item = carrinho.find(produto => produto.id == id)
-    if(item) {
+    if (item) {
         // se tiver aumenta a quantidade
-       item.quantidade++
+        item.quantidade++
     } else {
         // se não tiver Adciona a quantidade 1
-   carrinho.push({
+        carrinho.push({
             id: produto.id,
             nome: produto.nome,
             preco: produto.preco,
             quantidade: 1
         })
     }
-// 3 - salvar no localStorage
-      localStorage.setItem("carrinho", JSON.stringify(carrinho))
-      console.table(carrinho)
-      desenhaCarrinho()
+    // 3 - salvar no localStorage
+    localStorage.setItem("carrinho", JSON.stringify(carrinho))
+    console.table(carrinho)
+    desenhaCarrinho()
 }
 
 function desenhaCarrinho() {
@@ -123,6 +124,8 @@ function desenhaCarrinho() {
     let totalCentavos = 0
     for (let index = 0; index < carrinho.length; index++) {
         const item = carrinho[index];
+        unidades += item.quantidade
+        console.log(unidades)
         const precoCentavos = Math.round(item.preco * 100)
         totalCentavos += precoCentavos * item.quantidade
 
@@ -130,10 +133,52 @@ function desenhaCarrinho() {
             <div> 
                 <strong>${item.nome}</strong>
                 <div>${item.quantidade} x ${item.preco}</div>
+                <button class="btn btn-sm btn-outline-success" onclick="adicionarAoCarrinho(${item.id})">+</button>
+                <button class="btn btn-sm btn-outline-secundary" onclick="retirarDoCarrinho(${item.id})">-</button>
+                 <button class="btn btn-sm btn-outline-secundary btn-danger" onclick="apagarDoCarrinho(${item.id})">x</button>
             </div>
         `
     }
     document.getElementById("itens-carrinho").innerHTML = linhas
+    document.getElementById("contador-carrinho").innerHTML = unidades
+    document.getElementById("total-carrinho").innerHTML = (totalCentavos / 100)
 }
 
 desenhaCarrinho()
+
+const btnCarrinho = document.getElementById("btn-carrinho")
+const carrinhoLateral = document.getElementById("meu-carrinho")
+
+btnCarrinho.addEventListener("click", () => {
+    carrinhoLateral.hidden = !carrinhoLateral.hidden
+})
+
+function retirarDoCarrinho(id) {
+    const index = carrinho.findIndex(item => item.id == id)
+    const item = carrinho[index]
+    if (item.quantidade > 1) {
+        item.quantidade--
+    } else {
+        carrinho.splice(index, 1)
+        localStorage.setItem("carrinho", JSON.stringify(carrinho))
+        desenhaCarrinho()
+    }
+
+    localStorage.setItem("carrinho", JSON.stringify(carrinho))
+    desenhaCarrinho()
+}
+
+function limparCarrinho() {
+    carrinho.length = 0
+    localStorage.setItem("carrinho", JSON.stringify(carrinho))
+    desenhaCarrinho()
+}
+
+function apagarDoCarrinho(id) {
+    const index = carrinho.findIndex(item => item.id == id)
+    carrinho.splice(index, 1)
+
+    localStorage.setItem("carrinho", JSON.stringify(carrinho))
+    desenhaCarrinho()
+}
+

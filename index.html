@@ -11,6 +11,8 @@
             <a href="cadastro.html">
                 Gerenciamento
             </a>
+            
+        </div>
         </div>
 
     </aside>
@@ -70,10 +72,17 @@
         </a>
 
     </div>
+     <div class="menu-carrinho">
 
+            <a id="btn-carrinho" href="#meu-carrinho">
+             Carrinho 
+             (<span id="contador-carrinho">0</span>)
+            </a>
+        </div>
 </aside>
-            <aside id="meu-carrinho">
+            <aside id="meu-carrinho" hidden>
                  <h2>Meu Carrinho</h2>
+                 <button class="btn btn-sm btn-outline-danger" onclick="limparCarrinho()">Limpar Carrinho</button>
                  <div id="itens-carrinho"></div>
                  <p>Total: R$<strong id="total-carrinho"></strong></p>
             </aside>
