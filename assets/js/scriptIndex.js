@@ -15,6 +15,10 @@ console.log("Elemento encontrado:", listaProdutos)
 
 // Mostrar produtos
 
+// Pegar favoritos salvos no navegador
+const favoritos = JSON.parse(
+    localStorage.getItem("favoritos")
+) || []
 function escreverNatela(produtosLocalStorage) {
     listaProdutos.innerHTML = produtosLocalStorage.map((produto) => `
         <article>
@@ -25,7 +29,12 @@ function escreverNatela(produtosLocalStorage) {
 
             <p>Categoria: ${produto.categoria}</p>
             <button class= "btn btn-brand m-2" onclick="adicionarAoCarrinho(${produto.id})"> adcionar ao carrinho </button>
-            <span>#</span>
+<button 
+    class="btn btn-favorito"
+    data-favorito="${produto.id}"
+    onclick="alternarFavorito(${produto.id})">
+    ${favoritos.some(item => item.id == produto.id) ? "♥" : "♡"}
+</button>
         </article>
 
     `).join("")
@@ -182,3 +191,105 @@ function apagarDoCarrinho(id) {
     desenhaCarrinho()
 }
 
+
+// ALTERNAR FAVORITOS
+
+function alternarFavorito(id) {
+
+    // Verificar se o produto já está nos favoritos
+    const index = favoritos.findIndex(item => item.id == id)
+
+    if (index >= 0) {
+
+        // Se já existe, remover
+        favoritos.splice(index, 1)
+
+    } else {
+
+        // Procurar o produto no catálogo
+        const produto = produtosLocalStorage.find(item => item.id == id)
+
+        // Adicionar aos favoritos
+        favoritos.push({
+            id: produto.id,
+            nome: produto.nome,
+            preco: produto.preco
+        })
+    }
+
+    // Salvar no localStorage
+    localStorage.setItem("favoritos", JSON.stringify(favoritos))
+
+    // Atualizar o coração
+    const botao = document.querySelector(`[data-favorito="${id}"]`)
+
+    if (botao) {
+        botao.innerHTML = favoritos.some(item => item.id == id) ? "♥" : "♡"
+    }
+
+    desenhaFavoritos()
+}
+
+
+// MOSTRAR FAVORITOS
+
+function desenhaFavoritos() {
+
+    const listaFavoritos = document.getElementById("lista-favoritos")
+
+    let linhas = ""
+
+    favoritos.forEach(item => {
+
+        linhas += `
+            <div>
+                <strong>${item.nome}</strong>
+
+                <p>Preço: R$ ${item.preco}</p>
+
+                <button onclick="adicionarAoCarrinho(${item.id})">
+                    Adicionar ao carrinho
+                </button>
+
+                <button onclick="removerFavorito(${item.id})">
+                    Remover
+                </button>
+            </div>
+
+            <hr>
+        `
+    })
+
+    if (favoritos.length == 0) {
+        linhas = "<p>Você ainda não possui favoritos.</p>"
+    }
+
+    listaFavoritos.innerHTML = linhas
+}
+
+
+// REMOVER FAVORITO
+
+function removerFavorito(id) {
+
+    const index = favoritos.findIndex(item => item.id == id)
+
+    if (index >= 0) {
+        favoritos.splice(index, 1)
+    }
+
+    localStorage.setItem("favoritos", JSON.stringify(favoritos))
+
+    const botao = document.querySelector(`[data-favorito="${id}"]`)
+
+    if (botao) {
+        botao.innerHTML = "♡"
+    }
+
+    desenhaFavoritos()
+}
+
+
+// MOSTRAR FAVORITOS AO CARREGAR A PÁGINA
+
+desenhaFavoritos()
