@@ -73,7 +73,11 @@
 
             </div>
             <div class="menu-carrinho">
-
+            <div class="menu-historico">
+    <a id="btn-historico" href="#historico-compras">
+        Histórico de Compras
+    </a>
+</div>
                 <a id="btn-carrinho" href="#meu-carrinho">
                     Carrinho
                     (<span id="contador-carrinho">0</span>)
@@ -83,9 +87,13 @@
         <aside id="meu-carrinho" hidden>
             <h2>Meu Carrinho</h2>
             <button class="btn btn-sm btn-outline-danger" onclick="limparCarrinho()">Limpar Carrinho</button>
+            <button onclick="finalizarCompra()">
+    Finalizar Compra
+</button>
             <div id="itens-carrinho"></div>
             <p>Total: R$<strong id="total-carrinho"></strong></p>
             <hr>
+          
 
             <h2>❤️ Meus Favoritos</h2>
 
@@ -93,6 +101,11 @@
                 <!-- Favoritos inseridos pelo JavaScript -->
             </div>
         </aside>
+        <aside id="historico-compras" hidden>
+    <h2>Histórico de Compras</h2>
+
+    <div id="lista-historico"></div>
+</aside>
     </main>
 
 

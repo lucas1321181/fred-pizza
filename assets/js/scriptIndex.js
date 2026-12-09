@@ -292,4 +292,142 @@ function removerFavorito(id) {
 
 // MOSTRAR FAVORITOS AO CARREGAR A PÁGINA
 
-desenhaFavoritos()
+// HISTÓRICO DE COMPRAS
+
+// Pegar histórico salvo no navegador
+const historicoCompras = JSON.parse(
+    localStorage.getItem("historicoCompras")
+) || []
+
+
+// FINALIZAR COMPRA
+
+function finalizarCompra() {
+
+    // Verificar se o carrinho está vazio
+    if (carrinho.length === 0) {
+        alert("Seu carrinho está vazio!")
+        return
+    }
+
+    // Calcular total da compra
+    let total = 0
+
+    carrinho.forEach(item => {
+        total += item.preco * item.quantidade
+    })
+
+    // Criar registro da compra
+    const compra = {
+        id: Date.now(),
+        data: new Date().toLocaleString("pt-BR"),
+        produtos: [...carrinho],
+        total: total
+    }
+
+    // Adicionar ao histórico
+    historicoCompras.push(compra)
+
+    // Salvar no localStorage
+    localStorage.setItem(
+        "historicoCompras",
+        JSON.stringify(historicoCompras)
+    )
+
+    // Limpar carrinho
+    carrinho.length = 0
+
+    localStorage.setItem(
+        "carrinho",
+        JSON.stringify(carrinho)
+    )
+
+    desenhaCarrinho()
+
+    // Atualizar histórico
+    desenhaHistorico()
+
+    alert("Compra finalizada com sucesso!")
+
+}
+
+
+// MOSTRAR HISTÓRICO DE COMPRAS
+
+function desenhaHistorico() {
+
+    const listaHistorico = document.getElementById("lista-historico")
+
+    let linhas = ""
+
+    historicoCompras.forEach(compra => {
+
+        linhas += `
+            <h3>Compra realizada</h3>
+
+            <p><strong>Data:</strong> ${compra.data}</p>
+
+            <table border="1" cellpadding="8">
+
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Preço</th>
+                        <th>Quantidade</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    ${compra.produtos.map(item => `
+                        <tr>
+                            <td>${item.nome}</td>
+                            <td>R$ ${Number(item.preco).toFixed(2)}</td>
+                            <td>${item.quantidade}</td>
+                            <td>R$ ${(item.preco * item.quantidade).toFixed(2)}</td>
+                        </tr>
+                    `).join("")}
+
+                </tbody>
+
+            </table>
+
+            <p>
+                <strong>Total da compra: R$ ${compra.total.toFixed(2)}</strong>
+            </p>
+
+            <hr>
+        `
+    })
+
+    if (historicoCompras.length === 0) {
+        linhas = "<p>Você ainda não realizou nenhuma compra.</p>"
+    }
+
+    listaHistorico.innerHTML = linhas
+
+}
+
+
+// ABRIR E FECHAR HISTÓRICO
+
+const btnHistorico = document.getElementById("btn-historico")
+
+const abaHistorico = document.getElementById("historico-compras")
+
+btnHistorico.addEventListener("click", () => {
+
+    abaHistorico.hidden = !abaHistorico.hidden
+
+    // Fechar carrinho quando abrir histórico
+    if (!abaHistorico.hidden) {
+        carrinhoLateral.hidden = true
+    }
+
+})
+
+
+// MOSTRAR HISTÓRICO AO CARREGAR A PÁGINA
+
+desenhaHistorico()
