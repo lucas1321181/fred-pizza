@@ -7,16 +7,13 @@ let isEditando = null
 formCadastro.onsubmit = (event) => {
     event.preventDefault()
 
-    const nomeProdutoDigitado = document.getElementById("nome").value
-    const precoProdutoDigitado = Number(document.getElementById("preco").value)
-    const categoriaProdutoDigitado = document.getElementById("categoria").value
-
     const produto = {
-        nome: nomeProdutoDigitado,
-        preco: precoProdutoDigitado,
-        categoria: categoriaProdutoDigitado
+        nome: document.getElementById("nome").value,
+        preco: Number(document.getElementById("preco").value),
+        categoria:document.getElementById("categoria").value ,
+        promocao:  Number(document.getElementById("promocao").value), 
     }
-
+    
     let produtosLocalStorage = JSON.parse(localStorage.getItem("Produtos")) || []
 
     if (isEditando !== null) {
@@ -47,6 +44,8 @@ listaProdutos.innerHTML = produtosLocalStorage.map((produto, index) => `
         <td>${produto.nome}</td>
 
         <td>R$ ${produto.preco.toFixed(2).replace(".", ",")}</td>
+
+        <td>${produto.promocao || ""}</td>
         
 
         <td>${produto.categoria}</td>
@@ -95,6 +94,7 @@ function editarProduto(index) {
 
     document.getElementById("nome").value = produto.nome
     document.getElementById("preco").value = produto.preco
+    document.getElementById("promocao").value = produto.promocaoDigitado
     document.getElementById("categoria").value = produto.categoria
 
     isEditando = index

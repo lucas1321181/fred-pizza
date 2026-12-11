@@ -24,12 +24,15 @@ function escreverNatela(produtosLocalStorage) {
         <article>
 
             <h3>${produto.nome}</h3>
-
+             ${produto.promocao ? 
+                "V" :
+                 "${produto.preco}"}
             <p>Preço: R$ ${produto.preco}</p>
 
             <p>Categoria: ${produto.categoria}</p>
             <button class= "btn btn-brand m-2" onclick="adicionarAoCarrinho(${produto.id})"> adcionar ao carrinho </button>
-<button 
+            
+            <button 
     class="btn btn-favorito"
     data-favorito="${produto.id}"
     onclick="alternarFavorito(${produto.id})">
